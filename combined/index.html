@@ -61,14 +61,16 @@ nav a[aria-current=page]{background:#fff;color:#16312B;font-weight:500}
 <style>
 .hero{background:#16312B;color:#D7E3DF;padding-block:clamp(24px,4vw,48px) clamp(28px,4vw,52px)}
 .hero h1{color:#fff;max-width:26ch}
-.hero p{max-width:68ch;margin:12px 0 0}
+.hero p{margin:12px 0 0}
+.hero p+p{margin-top:4px}
 .hero .meta{font-size:14px;color:#A9BDB7;margin-top:14px}
 .tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:-24px}
 @media(max-width:1100px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:560px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile .big{font-size:32px}}
-.tile{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:2px;min-height:44px}
+.tile{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:16px 12px;display:flex;flex-direction:column;gap:2px;min-height:44px}
 .tile:hover{border-color:var(--gold)}
 .tile:focus-visible{outline:3px solid var(--gold)}
-.tile b{color:var(--ink);font-size:15px;font-weight:500;line-height:1.3}
+.tile b{color:var(--ink);font-size:12.5px;font-weight:500;line-height:1.3;white-space:nowrap;letter-spacing:-.1px}
+@media(max-width:1100px){.tile b{font-size:14px}}@media(max-width:560px){.tile b{font-size:12.5px}}
 .tile .big{font-size:40px;font-weight:700;color:var(--ink);line-height:1.1;margin-top:6px;font-variant-numeric:tabular-nums}
 .tile .unit{font-size:13px;color:var(--mu)}
 .tile .sub{font-size:14px;color:var(--tx);margin-top:4px}
@@ -95,7 +97,8 @@ td .s{color:var(--gold)}
 <div class="hero">
   <div class="wrap">
     <h1>Satisfaction is high across all six stakeholder groups</h1>
-    <p>Overall satisfaction indexes run from 79.8 (Channel Partners &amp; Agents) to 94.3 (Customer Suppliers*). Complaint handling is the weakest area for both Customers (61.5) and Channel Partners &amp; Agents (63.3).</p>
+    <p>Overall satisfaction indexes run from 79.8 (Channel Partners &amp; Agents) to 94.3 (Customer Suppliers*).</p>
+    <p>Complaint handling is the weakest area for both Customers (61.5) and Channel Partners &amp; Agents (63.3).</p>
     <div class="meta">Free Zones Authority of Ajman (FZA) · Stakeholder satisfaction surveys 2026 · Select a group to open its detail page</div>
   </div>
 </div>
@@ -127,7 +130,6 @@ td .s{color:var(--gold)}
   <div class="foot">
     <div>No combined FZA score is shown: the six surveys ask different questions of different groups and are not weighted to be combined.</div>
     <div>Base rules: under 30 respondents illustrative (**, Strategic Partners n = 5); 30–49 indicative (*). Index = (mean − 1) ÷ 4 × 100; T2B = % giving the top two answers.</div>
-    <div>Source: FZA Stakeholder Satisfaction Surveys 2026.</div>
   </div>
 </div>
 </section>
@@ -418,7 +420,7 @@ function applyF(k,sel){
   const w=$('seg-warn');w.hidden=!(on&&o.n<50);
   if(on&&o.n<50){w.className=o.n<30?'fwarn':'fwarn ind';w.textContent=o.n===0?'No respondents match this combination of filters.':o.n<30?`Illustrative only: fewer than 30 respondents match these filters, below the 30-respondent minimum. Read results as individual views, not as reliable percentages.`:`Indicative: 30–49 respondents match these filters. Treat differences of a few points with caution.`}
   $('seg-note').innerHTML=on?`Showing <b>${selLabel(k,sel).map((l,i)=>esc(l)).join(' + ')}</b>. Cards, dimensions, questions and headline measures are recalculated from the survey answers; strengths, improvements and key findings stay at all respondents.`
-    :'Set one or more filters; they combine (for example business owners with an industrial licence). Unfiltered figures are for all respondents.';
+    :'Set one or more filters to see results for that specific group. Unfiltered figures are for all respondents.';
   if(!$('t-seg'))return;
   // breakdown table within current selection
   const cards=H.filter(h=>h.StakeholderKey===k).sort((a,b)=>a.CardSlot-b.CardSlot);
