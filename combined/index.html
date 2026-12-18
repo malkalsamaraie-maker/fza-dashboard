@@ -220,12 +220,6 @@ tr.grp td{background:var(--soft);color:var(--ink);font-weight:500;font-size:14px
       <div class="bars" id="d-dims"></div>
       <div class="note" id="d-dimnote"></div>
   </div>
-  <div class="card sec" id="d-segsec">
-    <div class="dh"><h2>Headline results by respondent profile</h2><span class="mu">Within the other filters you have set · select a row to apply it</span></div>
-    <div class="scroll"><table class="stack" id="t-seg"><thead></thead><tbody></tbody></table></div>
-    <div class="note">** fewer than 30 respondents: illustrative, read as individual views. * 30–49 respondents: indicative. Calculated live from anonymised survey answers.</div>
-  </div>
-
   <div class="cols3" id="d-find"></div>
 
   <div class="card sec">
@@ -310,7 +304,7 @@ function detail(k){
   $('d-head').textContent=s.Headline;
   $('d-warn').innerHTML=s.BaseFlag==='**'?`<div class="warnbox ill">Illustrative only: ${n0(s.SampleSize)} respondents, below the reports' 30 minimum. Read each result as individual views, not as a percentage of partners. Not included in cross-group comparisons.</div>`
     :s.BaseFlag==='*'?`<div class="warnbox">Indicative: ${n0(s.SampleSize)} respondents (30–49). Treat differences of a few points with caution.</div>`:'';
-  const meta=[['Survey',s.SurveyName],['Population',s.Population],['Period',s.ReportingPeriod],['Sample',`n = ${n0(s.SampleSize)} · ${s.BaseStatus}`],['Mode',s.ModeSplit],['Language',s.LanguageSplit]];
+  const meta=[['Survey',s.SurveyName],['Population',s.Population],['Period',s.ReportingPeriod],['Sample',`n = ${n0(s.SampleSize)} · ${s.BaseStatus}`]];
   $('d-meta').innerHTML=meta.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('');
 
   $('d-cards').innerHTML=H.filter(h=>h.StakeholderKey===k).sort((a,b)=>a.CardSlot-b.CardSlot).map(h=>
@@ -425,6 +419,7 @@ function applyF(k,sel){
   if(on&&o.n<50){w.className=o.n<30?'fwarn':'fwarn ind';w.textContent=o.n===0?'No respondents match this combination of filters.':o.n<30?`Illustrative only: fewer than 30 respondents match these filters, below the reports' 30 minimum. Read results as individual views, not as reliable percentages.`:`Indicative: 30–49 respondents match these filters. Treat differences of a few points with caution.`}
   $('seg-note').innerHTML=on?`Showing <b>${selLabel(k,sel).map((l,i)=>esc(l)).join(' + ')}</b>. Cards, dimensions, questions and headline measures are recalculated from the survey answers; strengths, improvements and key findings stay at all respondents.`
     :'Set one or more filters; they combine (for example business owners with an industrial licence). Unfiltered figures are the published report results.';
+  if(!$('t-seg'))return;
   // breakdown table within current selection
   const cards=H.filter(h=>h.StakeholderKey===k).sort((a,b)=>a.CardSlot-b.CardSlot);
   $('t-seg').tBodies[0].innerHTML=X.f.map((f,j)=>`<tr class="q"><td colspan="${cards.length+2}">${esc(f.name)}</td></tr>`+f.opts.map((lab,oi)=>{const s2=sel.slice();s2[j]=oi;const r=calc(k,s2);
@@ -441,13 +436,13 @@ function segUI(k){
         tb:{kpi:$('d-kpi').tBodies[0].innerHTML,stmt:$('d-stmt').tBodies[0].innerHTML}};
   $('fgrid').innerHTML=X.f.map((f,j)=>`<label>${esc(f.name)}<select id="f-${j}" data-j="${j}"><option value="-1">All</option>${f.opts.map((o,oi)=>`<option value="${oi}">${esc(o)}</option>`).join('')}</select></label>`).join('');
   const cards=H.filter(h=>h.StakeholderKey===k).sort((a,b)=>a.CardSlot-b.CardSlot);
-  $('t-seg').tHead.innerHTML=`<tr><th>Respondent group</th><th class="n">n</th>${cards.map(h=>`<th class="n">${esc(h.CardLabel)}</th>`).join('')}</tr>`;
+  if($('t-seg'))$('t-seg').tHead.innerHTML=`<tr><th>Respondent group</th><th class="n">n</th>${cards.map(h=>`<th class="n">${esc(h.CardLabel)}</th>`).join('')}</tr>`;
   applyF(k,X.f.map(()=>-1));
 }
 function restoreBase(){$('d-kpi').tBodies[0].innerHTML=base.tb.kpi;$('d-stmt').tBodies[0].innerHTML=base.tb.stmt;$('d-dimnote').textContent=base.dimnote;$('d-qcount').textContent=base.qcount}
 $('fgrid').addEventListener('change',e=>{const j=+e.target.dataset.j;if(isNaN(j))return;const s=cur.slice();s[j]=+e.target.value;applyF(curK,s)});
 $('seg-clear').addEventListener('click',()=>applyF(curK,cur.map(()=>-1)));
-$('t-seg').tBodies[0].addEventListener('click',e=>{const tr=e.target.closest('tr[data-j]');if(!tr)return;const s=cur.slice(),j=+tr.dataset.j,oi=+tr.dataset.o;s[j]=s[j]===oi?-1:oi;applyF(curK,s);$('d-segbar').scrollIntoView({behavior:'smooth',block:'start'})});
+if($('t-seg'))$('t-seg').tBodies[0].addEventListener('click',e=>{const tr=e.target.closest('tr[data-j]');if(!tr)return;const s=cur.slice(),j=+tr.dataset.j,oi=+tr.dataset.o;s[j]=s[j]===oi?-1:oi;applyF(curK,s);$('d-segbar').scrollIntoView({behavior:'smooth',block:'start'})});
 window.__calc=calc;
 
 /* ---------- routing ---------- */
